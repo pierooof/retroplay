@@ -1,0 +1,3 @@
+# Falta la línea "Sitemap:" con el dominio real, por ejemplo: Sitemap: https://<dominio>/front/sitemap.php
+User-agent: *
+Disallow: /back/

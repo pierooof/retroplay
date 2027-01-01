@@ -18,14 +18,6 @@
   var moneyFmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
   function money(n) { return moneyFmt.format(n || 0); }
 
-  function icon(path) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
-  }
-  var icons = {
-    trash: icon('<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>'),
-    check: icon('<path d="M20 6 9 17l-5-5"/>')
-  };
-
   /* ---------- Avisos (toasts) ---------- */
   function toast(msg, type) {
     var box = document.getElementById('toasts');
@@ -102,7 +94,7 @@
     var badge = document.getElementById('cart-badge');
     if (!badge) return;
     var n = cart.count();
-    badge.textContent = n > 99 ? '99+' : n;
+    document.getElementById('cart-count').textContent = n > 99 ? '99+' : n;
     badge.classList.toggle('show', n > 0);
     if (bump) {
       badge.classList.remove('bump');
@@ -111,28 +103,36 @@
     }
   }
 
-  /* El producto "vuela" desde la tarjeta hasta el icono del carrito */
-  function fly(fromEl, src, done) {
+  /* Un mini cartucho "vuela" desde el producto hasta el carrito */
+  function fly(fromEl, src) {
     var target = document.getElementById('cart-link');
-    if (reducedMotion || !fromEl || !target) { done && done(); return; }
+    if (reducedMotion || !fromEl || !target || !fromEl.animate) return;
     var a = fromEl.getBoundingClientRect();
     var b = target.getBoundingClientRect();
-    var ghost = document.createElement('img');
-    ghost.className = 'fly';
-    ghost.src = src;
-    ghost.alt = '';
-    ghost.style.left = (a.left + a.width / 2 - 32) + 'px';
-    ghost.style.top = (a.top + a.height / 2 - 32) + 'px';
+    var ghost = document.createElement('div');
+    ghost.className = 'fly kart';
+    var img = document.createElement('img');
+    img.className = 'kart-label';
+    img.src = src;
+    img.alt = '';
+    ghost.appendChild(img);
+    var x = a.left + a.width / 2 - 36, y = a.top + a.height / 2 - 41;
+    ghost.style.left = x + 'px';
+    ghost.style.top = y + 'px';
     document.body.appendChild(ghost);
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        var dx = (b.left + b.width / 2) - (a.left + a.width / 2);
-        var dy = (b.top + b.height / 2) - (a.top + a.height / 2);
-        ghost.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.25) rotate(25deg)';
-        ghost.style.opacity = '.3';
-      });
-    });
-    setTimeout(function () { ghost.remove(); done && done(); }, 760);
+    var dx = b.left + b.width / 2 - 36 - x, dy = b.top + b.height / 2 - 41 - y;
+    ghost.animate([
+      { transform: 'translate(0,0) rotate(0) scale(1.3)' },
+      { transform: 'translate(' + dx * 0.4 + 'px,' + (dy * 0.4 - 120) + 'px) rotate(-14deg) scale(1)', offset: 0.45 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0) scale(.25)' }
+    ], { duration: 750, easing: 'cubic-bezier(.45,0,.3,1)' }).onfinish = function () { ghost.remove(); };
+  }
+
+  /* Fecha de devolución: hoy + n semanas */
+  function until(weeks) {
+    var d = new Date();
+    d.setDate(d.getDate() + weeks * 7);
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
   }
 
   /* ---------- Tema claro / oscuro ---------- */
@@ -145,27 +145,47 @@
     var btn = document.getElementById('theme-toggle');
     if (!btn) return;
     btn.addEventListener('click', function () {
-      var now = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      var now = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       applyTheme(now);
     });
   }
 
-  /* ---------- Aparición al hacer scroll ---------- */
-  function reveal(root) {
-    var els = (root || document).querySelectorAll('.reveal:not(.in)');
-    if (!('IntersectionObserver' in window) || reducedMotion) {
-      els.forEach(function (el) { el.classList.add('in'); });
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
+  /* ---------- Los cartuchos caen en su ranura al hacer scroll ----------
+     El contenido es visible por defecto: solo se anima lo que va a entrar en pantalla. */
+  var io = null;
+  if ('IntersectionObserver' in window && !reducedMotion && document.body.animate) {
+    io = new IntersectionObserver(function (entries) {
+      var n = 0;
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        e.target.animate(
+          [{ translate: '0 -70%' }, { translate: '0 0' }],
+          { duration: 480, delay: Math.min(n++, 7) * 60, easing: 'cubic-bezier(.3,1.35,.5,1)', fill: 'backwards' }
+        );
       });
-    }, { threshold: 0.08 });
-    els.forEach(function (el, i) {
-      el.style.setProperty('--d', Math.min(i % 12, 8) * 0.04 + 's');
+    }, { rootMargin: '0px 0px 60px 0px' });
+  }
+  function reveal(root) {
+    if (!io) return;
+    (root || document).querySelectorAll('[data-reveal]:not([data-seen])').forEach(function (el) {
+      el.setAttribute('data-seen', '');
       io.observe(el);
     });
+  }
+
+  /* ---------- Scroll suave (solo con ratón) ---------- */
+  var lenis = null;
+  if (!reducedMotion && window.Lenis && window.gsap && window.matchMedia('(pointer: fine)').matches) {
+    lenis = new window.Lenis();
+    if (window.ScrollTrigger) lenis.on('scroll', window.ScrollTrigger.update);
+    window.gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+    window.gsap.ticker.lagSmoothing(0);
+  }
+  function scrollTo(el) {
+    var offset = -(parseInt(getComputedStyle(el).scrollMarginTop, 10) || 0);
+    if (lenis) lenis.scrollTo(el, { offset: offset, duration: 1.2 });
+    else el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   }
 
   document.addEventListener('cart:change', function () { updateBadge(true); });
@@ -184,6 +204,7 @@
 
   window.RP = {
     cart: cart, toast: toast, money: money, esc: esc, fly: fly, reveal: reveal,
-    icons: icons, clamp: clamp, MAX_QTY: MAX_QTY, MAX_WEEKS: MAX_WEEKS
+    until: until, scrollTo: scrollTo, reducedMotion: reducedMotion,
+    MAX_QTY: MAX_QTY, MAX_WEEKS: MAX_WEEKS
   };
 })();
