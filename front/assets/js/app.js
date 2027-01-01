@@ -94,7 +94,7 @@
     var badge = document.getElementById('cart-badge');
     if (!badge) return;
     var n = cart.count();
-    badge.textContent = n > 99 ? '99+' : n;
+    document.getElementById('cart-count').textContent = n > 99 ? '99+' : n;
     badge.classList.toggle('show', n > 0);
     if (bump) {
       badge.classList.remove('bump');
@@ -145,12 +145,12 @@
     var btn = document.getElementById('theme-toggle');
     if (!btn) return;
     btn.addEventListener('click', function () {
-      var now = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      var now = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       applyTheme(now);
     });
   }
 
-  /* ---------- Aparición al hacer scroll ----------
+  /* ---------- Los cartuchos caen en su ranura al hacer scroll ----------
      El contenido es visible por defecto: solo se anima lo que va a entrar en pantalla. */
   var io = null;
   if ('IntersectionObserver' in window && !reducedMotion && document.body.animate) {
@@ -160,8 +160,8 @@
         if (!e.isIntersecting) return;
         io.unobserve(e.target);
         e.target.animate(
-          [{ opacity: 0, translate: '0 32px' }, { opacity: 1, translate: '0 0' }],
-          { duration: 600, delay: Math.min(n++, 7) * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }
+          [{ translate: '0 -70%' }, { translate: '0 0' }],
+          { duration: 480, delay: Math.min(n++, 7) * 60, easing: 'cubic-bezier(.3,1.35,.5,1)', fill: 'backwards' }
         );
       });
     }, { rootMargin: '0px 0px 60px 0px' });

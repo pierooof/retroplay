@@ -32,9 +32,11 @@ find front back -name '*.php' -print0 | xargs -0 -n1 php -l
 
 Login state is `$_SESSION['user_id']` and `$_SESSION['nickname']`.
 
-**Page layout.** Every page starts the session with `back/Conexion_BD/sesion.php` (sets HttpOnly + SameSite=Lax; don't call `session_start()` directly) and uses `rp_header()` / `rp_footer(['page.js'])` from `front/includes/layout.php`, which also provides `rp_icon($name)`, `rp_cartucho($img)` (CSS cartridge) and `rp_asset($path)` (cache-busted asset URL).
+**Page layout.** Every page starts the session with `back/Conexion_BD/sesion.php` (sets HttpOnly + SameSite=Lax; don't call `session_start()` directly) and uses `rp_header()` / `rp_footer(['page.js'])` from `front/includes/layout.php`, which also provides `rp_icon($name)`, `rp_cartucho($img)` (CSS cartridge; shell colour by platform via `rp_carcasa`, cover framing via `rp_encuadre`, game year/players in `rp_ficha`) and `rp_asset($path)` (cache-busted asset URL).
 
-**Home scene.** `inicio.js` writes the cartridge state to `RP.stage`; `cartucho.js` (an ES module using three.js) only reads it to draw the 3D cartridge and console. Without WebGL or with reduced motion, the CSS version stays. Libraries (three, GSAP, Lenis) are committed in `front/assets/vendor/`. Read `DESIGN.md` before changing the look: it defines palette, typography and motion rules.
+**Home scene.** `inicio.js` writes the cartridge state to `RP.stage` (`p` inserted, `lift` ejected, `blow`, `src`); `cartucho.js` (an ES module using three.js) only reads it to draw the 3D cartridge and console. Without WebGL or with reduced motion, the CSS version stays.
+
+**Game colour.** The loaded game tints the whole site through `--game` on `<html>`. The colour per game comes from `rp_color()` in `layout.php`, keyed by image filename (add an entry for each new game; keep colours light enough for the dark ink). The platform shown per game comes from `rp_plataforma()`, keyed the same way (add an entry there too). `inicio.js` saves the current game in `localStorage` (`retroplay_juego`) and the `<head>` script restores it on every page. Libraries (three, GSAP, Lenis) are committed in `front/assets/vendor/`. Read `DESIGN.md` before changing the look: it defines palette, typography and motion rules.
 
 **The cart lives only in the browser** (`localStorage`, `retroplay_cart_v2`) until checkout. `front/assets/js/app.js` loads on every `rp_footer` page and exposes `window.RP` (`RP.cart`, `toast`, `money`, `esc`, `fly`, `reveal`); page scripts build on it. Cart writes dispatch `cart:change`; changes from another tab dispatch `cart:external`. Product ids in the cart are strings and compared with `===`. Favourites (`retroplay_favs`) and theme (`retroplay_theme`) are also localStorage only.
 
@@ -49,4 +51,8 @@ The catalogue is fully server-rendered by `inicio.php` with product data in `dat
 
 A reservation has no stored status: `reservas.php` derives active/finished from `fecha` plus the longest `semanas` among its lines.
 
-Styling is a single file, `front/assets/css/retroplay.css`, with colour tokens as CSS variables and dark (default) / light themes via `data-theme` on `<html>`.
+Styling is a single file, `front/assets/css/retroplay.css`, with colour tokens as CSS variables and `light` (default, the colour theme) / `dark` themes via `data-theme` on `<html>`. `front/error/404.php` is served by `front/.htaccess` (Apache only; `php -S` ignores it).
+
+- **Cart page**: `carrito.php` exposes shell colour and cover framing per game image as `window.RP_KARTS`, so `carrito.js` needs no platform map. On phones the summary button is hidden and `.barra-reserva` (fixed above the tabs) takes over; both buttons are `.reservar`.
+- **Page transitions**: `.topbar` (and the phone `.nav`) have their own `view-transition-name` so they stay put; only the root snapshot drops.
+- **SEO**: `rp_header()` emits JSON-LD and adds `noindex` by script name (cart, reservations, account, 404). Add public pages to `front/sitemap.php`; `robots.txt` still needs the `Sitemap:` line with the real domain.

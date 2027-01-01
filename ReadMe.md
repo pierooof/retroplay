@@ -8,9 +8,9 @@ Retroplay es una aplicación web para el alquiler de consolas y videojuegos retr
 - **Cuentas de usuario**: Regístrate e inicia sesión para gestionar tus alquileres.
 - **Carrito de compras**: Carrito real con cantidades, duración del alquiler en semanas, precios por línea y totales, persistido en el navegador; el proceso de pago crea una reserva (los precios se recalculan en el servidor).
 - **Búsqueda, filtros y favoritos**: Búsqueda en vivo, chips de categorías, ordenamiento, modal de detalles de productos y favoritos.
-- **Cartucho 3D** en la portada (three.js): se gira arrastrando, se le puede soplar y se inserta en la consola. Sin WebGL o con «reducir movimiento» se muestra una versión en CSS.
+- **Cambias el cartucho, cambia la tienda**: la portada tiene un cartucho 3D (three.js) que se gira arrastrando, se sopla y se inserta en la consola. «Otro cartucho» pone otro juego y su color tiñe toda la web. Sin WebGL o con «reducir movimiento» se muestra una versión en CSS.
 - **Calculadora de alquiler** en la ficha de cada producto (precio por semanas y fecha de devolución) y enlace directo con `?juego=ID`.
-- **Tema claro / oscuro**, animaciones (GSAP, mini cartucho que vuela al carrito, *toasts*) y un botón de "repetir reserva".
+- **Tema de color / oscuro**, animaciones (GSAP, mini cartucho que vuela al carrito, *toasts*) y un botón de "repetir reserva".
 - **Reservas**: Realiza pedidos de alquiler y consulta tu historial de reservas.
 - **Diseño responsivo**: Accesible en varios dispositivos.
 

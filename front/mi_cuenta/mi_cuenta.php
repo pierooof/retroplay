@@ -30,8 +30,6 @@ $stmt->execute();
 $n_reservas = (int) $stmt->get_result()->fetch_assoc()['n'];
 $stmt->close();
 
-$inicial = mb_strtoupper(mb_substr($user['nickname'] !== '' ? $user['nickname'] : '?', 0, 1));
-
 rp_header('Mi cuenta', 'cuenta');
 ?>
 
@@ -42,7 +40,7 @@ rp_header('Mi cuenta', 'cuenta');
   </div>
 
   <div class="split">
-    <section aria-label="Tus datos">
+    <section class="cartucho" aria-label="Tus datos"><div class="pegatina">
       <?php if (isset($_GET['ok'])): ?>
         <p class="alert success show" role="status">Datos actualizados correctamente.</p>
       <?php elseif (isset($_GET['error'])): ?>
@@ -75,10 +73,9 @@ rp_header('Mi cuenta', 'cuenta');
         <input type="hidden" name="accion" value="update_profile">
         <div><button class="btn btn-primary" type="submit">Guardar cambios</button></div>
       </form>
-    </section>
+    </div></section>
 
     <aside class="profile">
-      <div class="avatar" aria-hidden="true"><?= htmlspecialchars($inicial) ?></div>
       <div>
         <h2><?= htmlspecialchars($user['nickname']) ?></h2>
         <p><?= htmlspecialchars($user['correo']) ?></p>

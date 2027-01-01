@@ -110,7 +110,11 @@ rp_header('Mis reservas', 'reservas');
             <div class="lines">
               <?php foreach ($r['lineas'] as $l): ?>
                 <div class="line">
-                  <img src="../assets/img/<?= htmlspecialchars($l['img'], ENT_QUOTES) ?>" alt="" loading="lazy" width="72" height="90">
+                  <?php if ($l['cat'] === 'videojuego'): ?>
+                    <?= rp_cartucho($l['img'], '', true) ?>
+                  <?php else: ?>
+                    <img src="../assets/img/<?= htmlspecialchars($l['img'], ENT_QUOTES) ?>" alt="" loading="lazy" width="88" height="88">
+                  <?php endif; ?>
                   <div>
                     <strong><?= htmlspecialchars($l['titulo']) ?></strong>
                     <span class="muted"><?= (int) $l['cantidad'] ?> ud. durante <?= (int) $l['semanas'] ?> <?= $l['semanas'] == 1 ? 'semana' : 'semanas' ?></span>
